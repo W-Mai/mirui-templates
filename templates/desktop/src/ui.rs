@@ -3,15 +3,6 @@ extern crate alloc;
 use mirui::prelude::*;
 use mirui::ui::widgets::{Button, ParagraphStyle, Slider, Text, TextAlign, TextOverflow};
 
-fn single_line(align: TextAlign) -> ParagraphStyle {
-    ParagraphStyle {
-        align,
-        overflow: TextOverflow::Ellipsis,
-        max_lines: Some(1),
-        ..ParagraphStyle::label()
-    }
-}
-
 #[compose]
 pub fn build_ui() {
     let flowing = Signal::new(true);
@@ -27,7 +18,6 @@ pub fn build_ui() {
         Column (
             id: "template_shell",
             container: true,
-            grow: 1.0,
             align: AlignItems::Center,
             justify: JustifyContent::Center,
             padding: @height {
@@ -37,7 +27,7 @@ pub fn build_ui() {
         ) {
             Column (
                 id: "template_card",
-                width: Dimension::percent(100),
+                width: Dimension::FULL,
                 max_width: 520,
                 grow: 1.0,
                 max_height: 260,
@@ -47,8 +37,7 @@ pub fn build_ui() {
                 },
                 row_gap: @height { if height < Fixed::from_int(120) { 2 } else { 5 } },
                 bg_color: ColorToken::SurfaceVariant,
-                border_color: ColorToken::Outline,
-                border_width: 1,
+                border: (ColorToken::Outline, 1),
                 border_radius: 12
             ) {
                 Row (
@@ -70,7 +59,10 @@ pub fn build_ui() {
                             if height < Fixed::from_int(120) { 7_u16 } else { 12_u16 }
                         },
                         text_color: ColorToken::OnSurface,
-                        paragraph: single_line(TextAlign::Start)
+                        paragraph: ParagraphStyle::label(),
+                        text_align: TextAlign::Start,
+                        overflow: TextOverflow::Ellipsis,
+                        max_lines: 1
                     )
                     Text (
                         text: ${ if hero_energy.get() { "READY" } else { "IDLE" } },
@@ -81,14 +73,17 @@ pub fn build_ui() {
                             if height < Fixed::from_int(120) { 6_u16 } else { 8_u16 }
                         },
                         text_color: ColorToken::Primary,
-                        paragraph: single_line(TextAlign::Center)
+                        paragraph: ParagraphStyle::label(),
+                        text_align: TextAlign::Center,
+                        overflow: TextOverflow::Ellipsis,
+                        max_lines: 1
                     )
                 }
                 Text (
                     text: ${ if hero_mode.get() { "FLOW" } else { "FOCUS" } },
                     id: "template_mode",
                     grow: 1.0,
-                    width: Dimension::percent(100),
+                    width: Dimension::FULL,
                     font_size: @height {
                         if height < Fixed::from_int(120) { 12_u16 } else { 24_u16 }
                     },
@@ -97,7 +92,7 @@ pub fn build_ui() {
                 )
                 Slider (
                     id: "template_energy",
-                    width: Dimension::percent(100),
+                    width: Dimension::FULL,
                     height: @height { if height < Fixed::from_int(120) { 8 } else { 12 } },
                     min: Fixed::ZERO,
                     max: Fixed::from_int(100),
@@ -115,7 +110,7 @@ pub fn build_ui() {
                     Button (
                         id: "template_switch_mode",
                         grow: 1.0,
-                        height: Dimension::percent(100),
+                        height: Dimension::FULL,
                         padding: @height {
                             if height < Fixed::from_int(120) { Padding::all(2) } else { Padding::all(4) }
                         },
@@ -128,15 +123,14 @@ pub fn build_ui() {
                     ] on Tap { switch_mode.update(|mode| *mode = !*mode); }
                     Button (
                         width: @height { if height < Fixed::from_int(120) { 44 } else { 64 } },
-                        height: Dimension::percent(100),
+                        height: Dimension::FULL,
                         padding: @height {
                             if height < Fixed::from_int(120) { Padding::all(2) } else { Padding::all(4) }
                         },
                         normal_color: ColorToken::Surface,
                         pressed_color: ColorToken::Outline,
                         text_color: ColorToken::OnSurface,
-                        border_color: ColorToken::Outline,
-                        border_width: 1,
+                        border: (ColorToken::Outline, 1),
                         border_radius: 8
                     ) [
                         Text::label("PULSE"),

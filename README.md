@@ -7,7 +7,7 @@
 
 Start a [Mirui](https://github.com/W-Mai/mirui) project with [cargo-generate](https://github.com/cargo-generate/cargo-generate). Choose a standalone target or share one UI across a workspace.
 
-[Quick start](#quick-start) · [Templates](#available-templates) · [Backends](#backend-and-target-coverage) · [Preview](#mobile-preview)
+[Quick start](#quick-start) · [Templates](#available-templates) · [Backends](#backend-and-target-coverage) · [Preview](#mobile-preview) · [Docs](https://mirui.rs/docs/quickstart.html)
 
 ## Quick start
 
@@ -95,6 +95,7 @@ For bug fixes to existing templates, file an issue with the exact `cargo generat
 ## See also
 
 - [mirui](https://github.com/W-Mai/mirui) — the framework itself.
+- [Mirui Docs](https://mirui.rs/docs/) — interactive tutorial, architecture guides, and live WASM gallery.
 - [mirui-examples](https://github.com/W-Mai/mirui-examples) — hardware demos including the ST7735S board file used by the `esp32c3` template.
 
 ## License
