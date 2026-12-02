@@ -39,6 +39,7 @@ jobs:
             --name testfoo \
             --define mirui-version=$MIRUI_VERSION \
             --define backend=${{ matrix.backend }} \
+            --define dynamic-modules=false \
             --silent
       - uses: Swatinem/rust-cache@v2
         with:
@@ -51,6 +52,19 @@ jobs:
         run: cd testfoo && cargo build
       - name: Check generated Rust formatting
         run: cd testfoo && cargo fmt --all --check
+      - name: Generate and verify dynamic-modules mode
+        if: matrix.backend == 'wgpu' && matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: |
+          MIRUI_VERSION=$(sed -n 's/^default = "\(.*\)"/\1/p' templates/desktop/cargo-generate.toml | head -1)
+          cargo generate \
+            --path templates/desktop \
+            --name testfoo-dyn \
+            --define mirui-version=$MIRUI_VERSION \
+            --define backend=wgpu \
+            --define dynamic-modules=true \
+            --silent
+          cd testfoo-dyn && cargo check && cargo fmt --all --check
 
   # Cargo workspace template — desktop binary on host, esp32c3 binary
   # cross-compiled to riscv32imc.
@@ -78,6 +92,7 @@ jobs:
             --define android-package=rs.mirui.testfoo \
             --define ios-backend=wgpu \
             --define ios-bundle-id=rs.mirui.testfoo \
+            --define dynamic-modules=false \
             --silent
       - uses: Swatinem/rust-cache@v2
         with:
@@ -104,6 +119,22 @@ jobs:
         run: |
           test -f testfoo/targets/android/src/lib.rs
           test -f testfoo/targets/ios/ios/testfoo.xcodeproj/project.pbxproj
+      - name: Generate and verify workspace dynamic-modules mode
+        if: matrix.backend == 'wgpu'
+        run: |
+          MIRUI_VERSION=$(sed -n 's/^default = "\(.*\)"/\1/p' templates/workspace/cargo-generate.toml | head -1)
+          cargo generate \
+            --path templates/workspace \
+            --name testfoo-ws-dyn \
+            --define mirui-version=$MIRUI_VERSION \
+            --define desktop-backend=wgpu \
+            --define android-backend=wgpu \
+            --define android-package=rs.mirui.testfoo \
+            --define ios-backend=wgpu \
+            --define ios-bundle-id=rs.mirui.testfoo \
+            --define dynamic-modules=true \
+            --silent
+          cd testfoo-ws-dyn && cargo check && cargo fmt --all --check
 
   # Single-target ESP32-C3 template — cross-compiled to riscv32imc.
   esp32c3:

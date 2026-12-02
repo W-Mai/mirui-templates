@@ -1,5 +1,6 @@
 [template]
 cargo_generate_version = ">=0.18.0"
+exclude = ["modules/panel.mirx"]
 
 [placeholders.mirui-version]
 type = "string"
@@ -12,3 +13,11 @@ type = "string"
 prompt = "Desktop renderer"
 choices = ["wgpu", "sdl"]
 default = "wgpu"
+
+[placeholders.dynamic-modules]
+type = "bool"
+prompt = "Include mirvm dynamic module hot-reload setup?"
+default = false
+
+[conditional.'!dynamic-modules']
+ignore = ["modules"]

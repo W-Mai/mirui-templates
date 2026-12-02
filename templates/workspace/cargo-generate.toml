@@ -1,5 +1,6 @@
 [template]
 cargo_generate_version = ">=0.18.0"
+exclude = ["modules/panel.mirx"]
 
 [placeholders.mirui-version]
 type = "string"
@@ -34,3 +35,11 @@ default = "wgpu"
 type = "string"
 prompt = "iOS bundle identifier"
 default = "rs.mirui.{{crate_name}}"
+
+[placeholders.dynamic-modules]
+type = "bool"
+prompt = "Include mirvm dynamic module hot-reload setup?"
+default = false
+
+[conditional.'!dynamic-modules']
+ignore = ["modules"]

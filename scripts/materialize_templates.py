@@ -76,6 +76,8 @@ def planned_files() -> dict[Path, bytes]:
             "APP_IMPORT": '#[path = "ui.rs"]\nmod template_app;',
             "BACKEND_VAR": "backend",
             "RELEASE_PROFILE": target.release_profile,
+            "MODULES_REL_PREFIX": "..",
+            "MODULES_MANIFEST_REL": "modules/panel.mirx",
         }
         workspace_replacements = {
             "PACKAGE_NAME": target.workspace_package,
@@ -85,6 +87,8 @@ def planned_files() -> dict[Path, bytes]:
             "APP_IMPORT": "use app as template_app;",
             "BACKEND_VAR": f"{target.name}-backend",
             "RELEASE_PROFILE": "",
+            "MODULES_REL_PREFIX": "../../..",
+            "MODULES_MANIFEST_REL": "../../modules/panel.mirx",
         }
 
         files[standalone / "Cargo.toml"] = render(
@@ -147,6 +151,11 @@ def planned_files() -> dict[Path, bytes]:
     )
     files[TEMPLATES / "desktop" / ".cargo" / "config.toml"] = desktop_cargo_config
     files[TEMPLATES / "workspace" / ".cargo" / "config.toml"] = desktop_cargo_config
+
+    for asset_name in ("panel.rs", "panel.mirx", "panel.bind.rs"):
+        asset_bytes = (COMPONENTS / "dynamic" / asset_name).read_bytes()
+        files[TEMPLATES / "desktop" / "modules" / asset_name] = asset_bytes
+        files[TEMPLATES / "workspace" / "modules" / asset_name] = asset_bytes
 
     copied_platform_files = {
         "wasm": ("Trunk.toml", "index.html"),

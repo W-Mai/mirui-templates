@@ -11,6 +11,9 @@ sdl2 = { version = "0.37", features = ["bundled", "static-link"] }
 {% else %}
 mirui = { version = "{{mirui-version}}", features = ["wgpu"] }
 {% endif %}
+{% if dynamic-modules %}
+mirvm = { version = "{{mirui-version}}", features = ["std"] }
+{% endif %}
 
 [profile.release]
 opt-level = "s"

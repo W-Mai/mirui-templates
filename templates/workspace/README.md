@@ -44,6 +44,9 @@ Desktop:
 ```bash
 cargo run -p desktop
 ```
+{% if dynamic-modules %}
+Dynamic modules (`modules/panel.rs`): pre-compiled `modules/panel.mirx` and `modules/panel.bind.rs` are included so `cargo run -p desktop` works immediately. Install `mircc` (`cargo install mircc`) and run `mircc compile modules/panel.rs` while the desktop app is running to hot-reload in place.
+{% endif %}
 
 The generated desktop target uses the selected `desktop-backend` (`wgpu` by default). Selecting `sdl` builds and statically links SDL2; install a C compiler and CMake, but no separate SDL2 development package or library path is needed. The executable still depends on its operating system's libraries.
 
