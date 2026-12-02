@@ -1,3 +1,20 @@
+const BTN_PRIMARY: StylePreset<Button> = style! {
+    normal_color: ColorToken::Primary,
+    pressed_color: ColorToken::Secondary,
+    text_color: ColorToken::OnPrimary,
+    border_radius: 8,
+    font_size: 13,
+};
+
+const BTN_NEUTRAL: StylePreset<Button> = style! {
+    normal_color: ColorToken::SurfaceVariant,
+    pressed_color: ColorToken::Outline,
+    text_color: ColorToken::OnSurface,
+    border: (ColorToken::Outline, 1),
+    border_radius: 8,
+    font_size: 13,
+};
+
 #[model(export)]
 pub struct PanelState {
     #[observe]
@@ -26,14 +43,20 @@ pub fn panel(state: model!(PanelState)) {
             id: "dynamic_panel_root",
             width: Dimension::FULL,
             height: Dimension::FULL,
-            padding: Padding::all(18),
+            padding: @(id(dynamic_panel_root).width) {
+                if dynamic_panel_root.width < Fixed::from_int(360) {
+                    Padding::all(12)
+                } else {
+                    Padding::all(18)
+                }
+            },
             row_gap: 12,
             bg_color: ColorToken::Surface
         ) {
             Text (
                 id: "dynamic_panel_title",
                 "MIRVM DYNAMIC PANEL",
-                font_size: 16,
+                font_size: 15,
                 text_color: ColorToken::OnSurface
             )
             Column (
@@ -48,9 +71,18 @@ pub fn panel(state: model!(PanelState)) {
             ) {
                 Text (
                     id: "dynamic_panel_count",
-                    text: ${ format!("Count: {}", state.count()) },
-                    font_size: 28,
-                    text_color: ColorToken::OnSurface
+                    capacity: 20,
+                    font_size: @(id(dynamic_panel_root).width) {
+                        if dynamic_panel_root.width < Fixed::from_int(320) {
+                            22_u16
+                        } else if dynamic_panel_root.width > Fixed::from_int(560) {
+                            38_u16
+                        } else {
+                            28_u16
+                        }
+                    },
+                    text_color: ColorToken::OnSurface,
+                    ${ format_args!("Count: {}", state.count()) }
                 )
                 Text (
                     "Edit modules/panel.rs and run `mircc compile modules/panel.rs` to hot-reload.",
@@ -59,31 +91,10 @@ pub fn panel(state: model!(PanelState)) {
                 )
             }
             Row (width: Dimension::FULL, column_gap: 10) {
-                Button (
-                    id: "btn_inc",
-                    grow: 1.0,
-                    height: 36,
-                    normal_color: ColorToken::Primary,
-                    pressed_color: ColorToken::Secondary,
-                    text_color: ColorToken::OnPrimary,
-                    border_radius: 8,
-                    font_size: 13,
-                    "+1"
-                ) on Tap {
+                Button (id: "btn_inc", style: BTN_PRIMARY, grow: 1.0, height: 36, "+1") on Tap {
                     state.increment();
                 }
-                Button (
-                    id: "btn_reset",
-                    grow: 1.0,
-                    height: 36,
-                    normal_color: ColorToken::SurfaceVariant,
-                    pressed_color: ColorToken::Outline,
-                    text_color: ColorToken::OnSurface,
-                    border: (ColorToken::Outline, 1),
-                    border_radius: 8,
-                    font_size: 13,
-                    "Reset"
-                ) on Tap {
+                Button (id: "btn_reset", style: BTN_NEUTRAL, grow: 1.0, height: 36, "Reset") on Tap {
                     state.reset();
                 }
             }
