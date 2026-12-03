@@ -1,19 +1,12 @@
-const BTN_PRIMARY: StylePreset<Button> = style! {
-    normal_color: ColorToken::Primary,
-    pressed_color: ColorToken::Secondary,
-    text_color: ColorToken::OnPrimary,
-    border_radius: 8,
-    font_size: 13,
-};
+use mirui::anim::{SNAPPY, Tween};
+use mirui::app::Setup;
+use mirui::prelude::*;
+use mirui::ui::widgets::TransformOrigin;
 
-const BTN_NEUTRAL: StylePreset<Button> = style! {
-    normal_color: ColorToken::SurfaceVariant,
-    pressed_color: ColorToken::Outline,
-    text_color: ColorToken::OnSurface,
-    border: (ColorToken::Outline, 1),
+const CARD: StylePreset = style!(
+    bg_color: ColorToken::SurfaceVariant,
     border_radius: 8,
-    font_size: 13,
-};
+);
 
 #[model(export)]
 pub struct PanelState {
@@ -36,6 +29,22 @@ impl PanelState {
     }
 }
 
+#[event]
+fn increment(state: model!(PanelState)) {
+    state.increment();
+}
+
+#[animate(component = Pulse, export)]
+fn pulse(value: motion!(), style: component!(mut Style)) {
+    style.layout.width = Dimension::Px(value);
+}
+
+#[install(export)]
+pub fn setup(app: &mut Setup<'_>) {
+    app.with_style_sheet(StyleSheet::new().class("panel_card", CARD));
+    app.add_system(Pulse::system());
+}
+
 #[compose(export)]
 pub fn panel(state: model!(PanelState)) {
     ui! {
@@ -43,58 +52,37 @@ pub fn panel(state: model!(PanelState)) {
             id: "dynamic_panel_root",
             width: Dimension::FULL,
             height: Dimension::FULL,
-            padding: @(id(dynamic_panel_root).width) {
-                if dynamic_panel_root.width < Fixed::from_int(360) {
-                    Padding::all(12)
-                } else {
-                    Padding::all(18)
-                }
+            padding: @width {
+                if width < Fixed::from_int(240) { Padding::all(4) } else { Padding::all(16) }
             },
-            row_gap: 12,
+            row_gap: 4,
             bg_color: ColorToken::Surface
         ) {
-            Text (
-                id: "dynamic_panel_title",
-                "MIRVM DYNAMIC PANEL",
-                font_size: 15,
-                text_color: ColorToken::OnSurface
-            )
             Column (
-                width: Dimension::FULL,
+                id: "panel_card",
+                class: "panel_card",
                 grow: 1.0,
-                padding: Padding::all(16),
-                row_gap: 8,
+                align: AlignItems::Center,
                 justify: JustifyContent::Center,
-                bg_color: ColorToken::SurfaceVariant,
-                border: (ColorToken::Outline, 1),
-                border_radius: 12
-            ) {
+                bg_color: ${ if state.count() % 2 == 0 { ColorToken::SurfaceVariant } else { ColorToken::Surface } },
+                animate: (bg_color = SNAPPY)
+            ) [TransformOrigin::CENTRE] {
                 Text (
                     id: "dynamic_panel_count",
-                    capacity: 20,
+                    capacity: 24,
                     font_size: @(id(dynamic_panel_root).width) {
-                        if dynamic_panel_root.width < Fixed::from_int(320) {
-                            22_u16
-                        } else if dynamic_panel_root.width > Fixed::from_int(560) {
-                            38_u16
-                        } else {
-                            28_u16
-                        }
+                        if dynamic_panel_root.width < Fixed::from_int(240) { 14_u16 } else { 28_u16 }
                     },
                     text_color: ColorToken::OnSurface,
                     ${ format_args!("Count: {}", state.count()) }
                 )
-                Text (
-                    "Edit modules/panel.rs and run `mircc compile modules/panel.rs` to hot-reload.",
-                    font_size: 11,
-                    text_color: ColorToken::OnSurfaceVariant
-                )
+                View (id: "panel_pulse", width: 4, height: 2, bg_color: ColorToken::Primary) [
+                    Pulse(Tween::ease_to(Fixed::from_int(4), Fixed::from_int(40), 400).into()),
+                ]
             }
-            Row (width: Dimension::FULL, column_gap: 10) {
-                Button (id: "btn_inc", style: BTN_PRIMARY, grow: 1.0, height: 36, "+1") on Tap {
-                    state.increment();
-                }
-                Button (id: "btn_reset", style: BTN_NEUTRAL, grow: 1.0, height: 36, "Reset") on Tap {
+            Row (width: Dimension::FULL, column_gap: 4) {
+                Button (id: "btn_inc", grow: 1.0, height: 24, font_size: 12, "+1") on Tap(increment::callback(state.clone()))
+                Button (id: "btn_reset", grow: 1.0, height: 24, font_size: 12, "Reset") on Tap {
                     state.reset();
                 }
             }

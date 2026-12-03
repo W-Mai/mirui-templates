@@ -20,7 +20,7 @@ The `wgpu` option renders through a native GPU surface. The `sdl` option uses th
 
 ## Dynamic Module Hot-Reload
 
-The initial `modules/panel.mirx` and `modules/panel.bind.rs` are pre-generated so `cargo run` works immediately. Install `mircc` to edit and hot-reload `modules/panel.rs` while the app is running:
+The included module installs a stylesheet and animates a responsive counter panel. After editing `modules/panel.rs`, regenerate the bundle while the app runs.
 
 ```bash
 cargo install mircc

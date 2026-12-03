@@ -16,6 +16,18 @@ cargo build --release
 
 The output binary lands at `target/riscv32imc-unknown-none-elf/release/{{project-name}}`.
 
+{% if dynamic-modules %}
+## Dynamic modules
+
+The firmware embeds `modules/panel.mirx` and installs its stylesheet and animation system at startup. Connect board input to use the counter buttons. After editing `modules/panel.rs`, regenerate the bundle, build, and flash the firmware.
+
+```bash
+cargo install mircc
+mircc compile modules/panel.rs
+cargo build --release
+```
+{% endif %}
+
 ## Flash
 
 ```bash

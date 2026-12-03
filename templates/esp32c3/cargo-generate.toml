@@ -1,8 +1,17 @@
 [template]
 cargo_generate_version = ">=0.18.0"
+exclude = ["modules/panel.mirx"]
 
 [placeholders.mirui-version]
 type = "string"
 prompt = "mirui version to depend on"
 default = "0.61"
 regex = "^\\d+\\.\\d+(\\.\\d+)?$"
+
+[placeholders.dynamic-modules]
+type = "bool"
+prompt = "Include mirvm dynamic module setup?"
+default = false
+
+[conditional.'!dynamic-modules']
+ignore = ["modules"]

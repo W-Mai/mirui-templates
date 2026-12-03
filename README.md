@@ -37,6 +37,8 @@ The generated application opens an interactive responsive card with mode buttons
 
 Shared UI is declared with `#[compose]`. Each target creates its root and installs the UI with `app.compose(root, template_app::build_ui())`. Widget event bodies read their payload through `event`, such as `event.new` for slider changes.
 
+Enable `dynamic-modules` when generating a desktop, ESP32-C3, or workspace project to include a responsive counter module with animated styles. Desktop watches `modules/panel.mirx` for changes. ESP32-C3 embeds the same bundle in firmware. In a workspace, the browser and mobile targets use the shared UI library.
+
 ## Backend and target coverage
 
 <details>

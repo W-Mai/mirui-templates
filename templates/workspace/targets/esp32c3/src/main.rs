@@ -9,8 +9,11 @@ use mirui::prelude::*;
 use mirui::render::texture::ColorFormat;
 use mirui::surface::framebuf::FramebufSurface;
 
-use app as template_app;
+{% if dynamic-modules %}use mirvm::MirvmAppExt;
 
+const PANEL_MIRX: &[u8] = include_bytes!("../../../modules/panel.mirx");
+{% else %}use app as template_app;
+{% endif %}
 esp_bootloader_esp_idf::esp_app_desc!();
 
 #[panic_handler]
@@ -41,8 +44,20 @@ fn main() -> ! {
     let mut app = App::new(backend);
     app.with_default_widgets().with_default_systems();
 
+{% if dynamic-modules %}    app.add_resource(mirui::ecs::MonoClock::new(|| {
+        esp_hal::time::Instant::now()
+            .duration_since_epoch()
+            .as_micros()
+            .saturating_mul(1000)
+    }));
+
+    let module = mirvm::Module::from_mirx(PANEL_MIRX).expect("valid panel MIRX");
+    let panel = app.load_module(&module).expect("load panel");
+    app.install_module(&panel).expect("install panel");
     let root = app.spawn_root().id();
+    app.compose(root, panel.mount("panel"));
+{% else %}    let root = app.spawn_root().id();
     app.compose(root, template_app::build_ui());
-    app.run();
+{% endif %}    app.run();
     unreachable!();
 }

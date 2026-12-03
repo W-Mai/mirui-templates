@@ -12,6 +12,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Standalone and workspace ESP32-C3 templates can embed a dynamic counter module. The desktop variant watches the same module bundle and reapplies its installer on reload.
+
 - `desktop` template and workspace desktop target support WGPU or SDL selection during project generation.
 - Android and iOS templates support direct WGPU rendering or software rasterization selected during project generation.
 - Mobile templates retain application state across native lifecycle suspension and resume, preserve touch input, and bound software framebuffer allocation.

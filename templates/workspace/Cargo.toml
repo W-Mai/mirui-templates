@@ -8,3 +8,6 @@ opt-level = "s"
 lto = "fat"
 codegen-units = 1
 strip = true
+
+[profile.dev.package.esp-hal]
+opt-level = 2

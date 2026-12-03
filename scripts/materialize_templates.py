@@ -28,6 +28,12 @@ strip = true
 panic = "abort"
 """
 
+ESP32C3_PROFILES = RELEASE_PROFILE + """
+
+[profile.dev.package.esp-hal]
+opt-level = 2
+"""
+
 
 @dataclass(frozen=True)
 class Target:
@@ -41,7 +47,7 @@ class Target:
 TARGETS = (
     Target("desktop", "desktop", "desktop", "main.rs"),
     Target("wasm", "wasm", "wasm", "lib.rs", WASM_RELEASE_PROFILE),
-    Target("esp32c3", "esp32c3", "target-esp32c3", "main.rs"),
+    Target("esp32c3", "esp32c3", "target-esp32c3", "main.rs", ESP32C3_PROFILES),
     Target("android", "android", "target-android", "lib.rs"),
     Target("ios", "ios", "target-ios", "lib.rs"),
 )
@@ -154,8 +160,8 @@ def planned_files() -> dict[Path, bytes]:
 
     for asset_name in ("panel.rs", "panel.mirx", "panel.bind.rs"):
         asset_bytes = (COMPONENTS / "dynamic" / asset_name).read_bytes()
-        files[TEMPLATES / "desktop" / "modules" / asset_name] = asset_bytes
-        files[TEMPLATES / "workspace" / "modules" / asset_name] = asset_bytes
+        for template in ("desktop", "esp32c3", "workspace"):
+            files[TEMPLATES / template / "modules" / asset_name] = asset_bytes
 
     copied_platform_files = {
         "wasm": ("Trunk.toml", "index.html"),
