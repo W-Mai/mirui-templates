@@ -14,7 +14,7 @@ use mirvm::runtime::{MirvmAppExt, ModuleId};
 use mirvm::ModuleHandle;
 use mirvm::val::Val;
 
-pub const SCHEMA_ABI_FINGERPRINT: u64 = 0x40d057333197595f;
+pub const SCHEMA_ABI_FINGERPRINT: u64 = 0x42c9242048b5f75f;
 pub const MODULE_NAME: &str = "panel";
 
 pub fn panel() -> impl FnOnce(&mut UiScope<'_>) -> Entity {

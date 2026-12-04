@@ -20,21 +20,11 @@ fn main() {
 {% endif %}    app.with_default_widgets().with_default_systems();
 {% if dynamic-modules %}
     let mirx_path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../modules/panel.mirx");
-    let loader_path = mirx_path.clone();
     let panel_reloaded = Rc::new(Cell::new(false));
     let reloaded = Rc::clone(&panel_reloaded);
     app.add_plugin(
         ModuleResourcesPlugin::new()
-            .with_byte_loader(move |token| {
-                if token == panel_bind::MODULE_NAME {
-                    let bytes =
-                        std::fs::read(&loader_path).unwrap_or_else(|_| INITIAL_PANEL_MIRX.to_vec());
-                    Some(Ok::<Vec<u8>, std::convert::Infallible>(bytes))
-                } else {
-                    None
-                }
-            })
-            .watch_file(panel_bind::MODULE_NAME, mirx_path)
+            .with_watched_file_fallback(panel_bind::MODULE_NAME, mirx_path, INITIAL_PANEL_MIRX)
             .on_sync(move |event| {
                 if event.token == panel_bind::MODULE_NAME && event.is_reload && event.error.is_none() {
                     reloaded.set(true);
