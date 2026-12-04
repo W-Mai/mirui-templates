@@ -1,7 +1,7 @@
 use mirui::anim::{SNAPPY, Tween};
 use mirui::app::Setup;
 use mirui::prelude::*;
-use mirui::ui::widgets::TransformOrigin;
+use mirui::ui::widgets::{Button, Text, TransformOrigin};
 
 const CARD: StylePreset = style!(
     bg_color: ColorToken::SurfaceVariant,
@@ -46,7 +46,7 @@ pub fn setup(app: &mut Setup<'_>) {
 }
 
 #[compose(export)]
-pub fn panel(state: model!(PanelState)) {
+pub fn panel(state: model!(PanelState)) -> Entity {
     ui! {
         Column (
             id: "dynamic_panel_root",

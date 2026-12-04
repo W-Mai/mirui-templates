@@ -11,7 +11,7 @@ The shared application starts with an interactive mode card and live slider. Mob
 ├── Cargo.toml             # [workspace] members = ["app", "targets/*"]
 ├── app/                   # shared UI library, std/no_std dual
 │   ├── Cargo.toml
-│   └── src/lib.rs         # pub fn build_ui(world, parent)
+│   └── src/lib.rs         # #[compose] pub fn build_ui()
 └── targets/
     ├── desktop/           # WGPU or SDL2 binary
     │   ├── Cargo.toml
