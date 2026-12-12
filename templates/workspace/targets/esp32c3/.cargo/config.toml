@@ -1,5 +1,5 @@
 [target.riscv32imc-unknown-none-elf]
-rustflags = ["-C", "link-arg=-Tlinkall.x"]
+rustflags = ["-C", "link-arg=-Tlinkall.x", "--cfg", "mirui_esp32c3"]
 runner = "espflash flash --monitor"
 
 [build]
