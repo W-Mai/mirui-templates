@@ -6,6 +6,7 @@ use mirui::surface::wgpu_surface::WgpuSurface;
 use std::{cell::Cell, path::PathBuf, rc::Rc};
 
 #[path = "../modules/panel.bind.rs"]
+#[rustfmt::skip]
 mod panel_bind;
 
 const INITIAL_PANEL_MIRX: &[u8] = include_bytes!("../modules/panel.mirx");
@@ -27,7 +28,10 @@ fn main() {
         ModuleResourcesPlugin::new()
             .with_watched_file_fallback(panel_bind::MODULE_NAME, mirx_path, INITIAL_PANEL_MIRX)
             .on_sync(move |event| {
-                if event.token == panel_bind::MODULE_NAME && event.is_reload && event.error.is_none() {
+                if event.token == panel_bind::MODULE_NAME
+                    && event.is_reload
+                    && event.error.is_none()
+                {
                     reloaded.set(true);
                 }
             }),
