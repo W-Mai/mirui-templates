@@ -33,7 +33,7 @@ Use `templates/workspace` in the same command to generate a shared app and separ
 
 ## Generated UI
 
-The generated application opens an interactive responsive card with mode buttons and a live slider. The same UI source runs across desktop, browser, mobile, and embedded targets; mobile roots keep content inside the current safe area automatically.
+The generated application opens an interactive responsive telemetry card with a mode switcher, output progress meter, active toggle switch, and live intensity slider. The same UI source adapts across desktop, browser, mobile, and 160×80 embedded screens; desktop, web, and mobile targets load a bundled Geist `.mirx` font while ESP32-C3 stays lean on the built-in pixel font, and mobile roots keep content inside the current safe area automatically.
 
 Shared UI is declared with `#[compose]`. Each target creates its root and installs the UI with `app.compose(root, template_app::build_ui())`. Widget event bodies read their payload through `event`, such as `event.new` for slider changes.
 
@@ -77,7 +77,7 @@ This repo tracks the [mirui](https://github.com/W-Mai/mirui) release cycle. `car
 
 The mirui version requirement in a generated project's `Cargo.toml` comes from the cargo-generate prompt. A generated `Cargo.lock` records the resolved crate versions.
 
-Target runtime adapters live under `components/`. Run `python3 scripts/materialize_templates.py write` after editing an adapter; `python3 scripts/materialize_templates.py check` verifies that committed standalone and workspace targets match the canonical source.
+Target runtime adapters live under `components/`. Run `python3 scripts/materialize_templates.py write` after editing an adapter; `python3 scripts/materialize_templates.py check` verifies that committed standalone and workspace targets match the canonical source. Run `python3 scripts/generate_readme_hero.py` to test the starter UI and regenerate `assets/readme-hero-{dark,light}.svg` from live headless snapshots.
 
 ## Contributing
 
