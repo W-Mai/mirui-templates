@@ -5,9 +5,8 @@ use mirui::render::path::Path;
 use mirui::ui::icons::IconAsset;
 use mirui::ui::widgets::{ButtonSize, ParagraphStyle, TextAlign, TextOverflow};
 
-static SPARK_PATH: Path = path!(
-    "M 12 2 L 14.8 9.2 L 22 12 L 14.8 14.8 L 12 22 L 9.2 14.8 L 2 12 L 9.2 9.2 Z"
-);
+static SPARK_PATH: Path =
+    path!("M 12 2 L 14.8 9.2 L 22 12 L 14.8 14.8 L 12 22 L 9.2 14.8 L 2 12 L 9.2 9.2 Z");
 const SPARK_ICON: IconAsset = IconAsset::new(&SPARK_PATH);
 
 const COMPACT_HEIGHT: i32 = 120;
