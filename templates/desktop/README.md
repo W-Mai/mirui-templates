@@ -24,7 +24,7 @@ The included module installs a stylesheet and animates a responsive counter pane
 
 ```bash
 cargo install mircc
-mircc compile modules/panel.rs
+mircc modules/panel.rs
 ```
 {% endif %}
 

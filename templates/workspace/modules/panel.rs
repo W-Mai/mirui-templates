@@ -66,7 +66,7 @@ pub fn panel(state: model!(PanelState)) -> Entity {
                 justify: JustifyContent::Center,
                 bg_color: ${ if state.count() % 2 == 0 { ColorToken::SurfaceVariant } else { ColorToken::Surface } },
                 animate: (bg_color = SNAPPY)
-            ) [TransformOrigin::CENTRE] {
+            ) [TransformOrigin::CENTER] {
                 Text (
                     id: "dynamic_panel_count",
                     capacity: 24,

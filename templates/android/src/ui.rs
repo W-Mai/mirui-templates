@@ -194,7 +194,7 @@ mod tests {
     #[test]
     fn controls_update_the_visible_state() {
         let mut app = App::headless(480, 320);
-        app.with_default_widgets().with_default_systems();
+        app.with_default_systems();
         app.add_system(sim_input_system::system());
         let root = app.spawn_root().id();
         app.compose(root, build_ui());
@@ -222,7 +222,7 @@ mod tests {
     #[test]
     fn compact_layout_stays_inside_a_160_by_80_surface() {
         let mut app = App::headless(160, 80);
-        app.with_default_widgets().with_default_systems();
+        app.with_default_systems();
         let root = app.spawn_root().id();
         app.compose(root, build_ui());
         app.render().unwrap();

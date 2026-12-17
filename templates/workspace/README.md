@@ -45,7 +45,7 @@ Desktop:
 cargo run -p desktop
 ```
 {% if dynamic-modules %}
-Desktop and ESP32-C3 use the responsive counter in `modules/panel.mirx`. After editing `modules/panel.rs`, run `mircc compile modules/panel.rs` to reload the running desktop app. Rebuild and flash the ESP32-C3 firmware to apply the updated bundle.
+Desktop and ESP32-C3 use the responsive counter in `modules/panel.mirx`. After editing `modules/panel.rs`, run `mircc modules/panel.rs` to reload the running desktop app. Rebuild and flash the ESP32-C3 firmware to apply the updated bundle.
 {% endif %}
 
 The generated desktop target uses the selected `desktop-backend` (`wgpu` by default). Selecting `sdl` builds and statically links SDL2; install a C compiler and CMake, but no separate SDL2 development package or library path is needed. The executable still depends on its operating system's libraries.

@@ -12,7 +12,7 @@ pub fn android_main(android_app: AndroidApp) {
 
     software_mobile_host("{{project-name}}", SoftwareUploadConfig::default(), |surface| {
         let mut app = App::new(surface);
-        app.with_default_widgets().with_default_systems();
+        app.with_default_systems();
         let root = app.spawn_root().id();
         app.compose(root, template_app::build_ui());
         app
@@ -22,8 +22,10 @@ pub fn android_main(android_app: AndroidApp) {
     use mirui::surface::wgpu_surface::wgpu_mobile_host;
 
     wgpu_mobile_host("{{project-name}}", |surface| {
-        let mut app = App::with_factory(surface, WgpuRendererFactory::new());
-        app.with_default_widgets().with_default_systems();
+        let mut app = App::builder(surface)
+            .with_factory(WgpuRendererFactory::new())
+            .build();
+        app.with_default_systems();
         let root = app.spawn_root().id();
         app.compose(root, template_app::build_ui());
         app

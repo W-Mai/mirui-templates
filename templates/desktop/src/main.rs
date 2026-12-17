@@ -18,8 +18,10 @@ fn main() {
 {% if backend == "sdl" %}    let backend = SdlSurface::new("{{project-name}}", 480, 320);
     let mut app = App::new(backend);
 {% else %}    let backend = WgpuSurface::new("{{project-name}}", 480, 320).expect("WGPU initialization failed");
-    let mut app = App::with_factory(backend, WgpuRendererFactory::new());
-{% endif %}    app.with_default_widgets().with_default_systems();
+    let mut app = App::builder(backend)
+        .with_factory(WgpuRendererFactory::new())
+        .build();
+{% endif %}    app.with_default_systems();
 {% if dynamic-modules %}
     let mirx_path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("modules/panel.mirx");
     let panel_reloaded = Rc::new(Cell::new(false));

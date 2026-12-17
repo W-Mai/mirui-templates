@@ -43,7 +43,7 @@ fn main() -> ! {
     );
 
     let mut app = App::new(backend);
-    app.with_default_widgets().with_default_systems();
+    app.with_default_systems();
 
 {% if dynamic-modules %}    app.add_resource(mirui::ecs::MonoClock::new(|| {
         esp_hal::time::Instant::now()

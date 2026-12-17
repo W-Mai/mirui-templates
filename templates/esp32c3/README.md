@@ -23,7 +23,7 @@ The firmware embeds `modules/panel.mirx` and installs its stylesheet and animati
 
 ```bash
 cargo install mircc
-mircc compile modules/panel.rs
+mircc modules/panel.rs
 cargo build --release
 ```
 {% endif %}

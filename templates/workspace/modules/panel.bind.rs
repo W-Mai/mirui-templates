@@ -9,12 +9,12 @@ use mirui::types::Fixed;
 use mirui::ui::UiScope;
 use mirvm::error::VmError;
 use mirvm::model::ModelSlotId;
-use mirvm::resources::{ComposeTarget, Module as MirvmModule, ModuleBytes};
+use mirvm::resources::{ComposeTarget, Module as MirvmModule};
 use mirvm::runtime::{MirvmAppExt, ModuleId};
 use mirvm::ModuleHandle;
 use mirvm::val::Val;
 
-pub const SCHEMA_ABI_FINGERPRINT: u64 = 0x22ce4f526b6b8b4c;
+pub const SCHEMA_ABI_FINGERPRINT: u64 = 0xc182f474f7124498;
 pub const MODULE_NAME: &str = "panel";
 
 pub fn panel() -> impl FnOnce(&mut UiScope<'_>) -> Entity {
@@ -27,7 +27,7 @@ pub struct Module {
 }
 
 impl Module {
-    pub fn from_mirx<B: Surface, F: RendererFactory<B>>(__mirvm_app: &mut App<B, F>, bytes: impl Into<ModuleBytes>) -> Result<Self, VmError> {
+    pub fn from_mirx<B: Surface, F: RendererFactory<B>>(__mirvm_app: &mut App<B, F>, bytes: impl Into<mirui::core::resource::SharedBytes>) -> Result<Self, VmError> {
         let module = MirvmModule::from_mirx(bytes)?;
         Self::from_module(__mirvm_app, &module)
     }
@@ -50,7 +50,7 @@ impl Module {
         __mirvm_app.reload_module(&self.handle, new_module)
     }
 
-    pub fn reload_mirx<B: Surface, F: RendererFactory<B>>(&mut self, __mirvm_app: &mut App<B, F>, new_bytes: impl Into<ModuleBytes>) -> Result<(), VmError> {
+    pub fn reload_mirx<B: Surface, F: RendererFactory<B>>(&mut self, __mirvm_app: &mut App<B, F>, new_bytes: impl Into<mirui::core::resource::SharedBytes>) -> Result<(), VmError> {
         let module = MirvmModule::from_mirx(new_bytes)?;
         self.reload(__mirvm_app, &module)
     }
