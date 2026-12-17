@@ -15,12 +15,19 @@ use app as template_app;
 {% endif %}
 fn main() {
 {% if desktop-backend == "sdl" %}    let backend = SdlSurface::new("{{project-name}}", 480, 320);
-    let mut app = App::new(backend);
-{% else %}    let backend = WgpuSurface::new("{{project-name}}", 480, 320).expect("WGPU initialization failed");
-    let mut app = App::builder(backend)
+{% if dynamic-modules %}    let mut app = App::new(backend);
+{% else %}    let mut app = App::builder(backend)
+        .with_fonts(template_app::fonts())
+        .build();
+{% endif %}{% else %}    let backend = WgpuSurface::new("{{project-name}}", 480, 320).expect("WGPU initialization failed");
+{% if dynamic-modules %}    let mut app = App::builder(backend)
         .with_factory(WgpuRendererFactory::new())
         .build();
-{% endif %}    app.with_default_systems();
+{% else %}    let mut app = App::builder(backend)
+        .with_factory(WgpuRendererFactory::new())
+        .with_fonts(template_app::fonts())
+        .build();
+{% endif %}{% endif %}    app.with_default_systems();
 {% if dynamic-modules %}
     let mirx_path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../modules/panel.mirx");
     let panel_reloaded = Rc::new(Cell::new(false));
@@ -50,6 +57,7 @@ fn main() {
         }
     }
 {% else %}
+    app.with_theme(template_app::theme(true));
     let root = app.spawn_root().id();
     app.compose(root, template_app::build_ui());
     app.run();

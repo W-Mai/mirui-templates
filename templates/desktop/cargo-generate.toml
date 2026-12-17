@@ -1,6 +1,6 @@
 [template]
 cargo_generate_version = ">=0.18.0"
-exclude = ["modules/panel.mirx"]
+exclude = ["modules/panel.mirx", "assets/ui_geist.mirx"]
 
 [placeholders.mirui-version]
 type = "string"

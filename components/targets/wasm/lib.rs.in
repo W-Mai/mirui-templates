@@ -25,7 +25,11 @@ pub fn start() {
 
     let surface = WebCanvasSurface::new(canvas);
     let factory = WebCanvasRendererFactory::new();
-    let mut app = App::builder(surface).with_factory(factory).build();
+    let mut app = App::builder(surface)
+        .with_factory(factory)
+        .with_fonts(template_app::fonts())
+        .build();
+    app.with_theme(template_app::theme(true));
     app.with_default_systems();
 
     let root = app.spawn_root().id();

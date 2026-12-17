@@ -63,13 +63,49 @@ def render(source: Path, replacements: dict[str, str]) -> bytes:
     return text.rstrip().encode() + b"\n"
 
 
+STANDALONE_FONTS_HELPER = """
+const UI_FONT: &[u8] = include_bytes!("../assets/ui_geist.mirx");
+
+/// Load the bundled Geist UI typeface for desktop, web, and mobile targets.
+pub fn fonts() -> mirui::render::font::FontManager {
+    let font = mirui::render::font::Font::from_mirx("Geist", 14, UI_FONT, &Default::default())
+        .expect("decode bundled UI font");
+    mirui::render::font::FontManager::new(mirui::core::cache::MaxSize::Unbound, font)
+}
+"""
+
+WORKSPACE_FONTS_HELPER = """
+#[cfg(feature = "std")]
+const UI_FONT: &[u8] = include_bytes!("../assets/ui_geist.mirx");
+
+/// Load the bundled Geist UI typeface for desktop, web, and mobile targets.
+#[cfg(feature = "std")]
+pub fn fonts() -> mirui::render::font::FontManager {
+    let font = mirui::render::font::Font::from_mirx("Geist", 14, UI_FONT, &Default::default())
+        .expect("decode bundled UI font");
+    mirui::render::font::FontManager::new(mirui::core::cache::MaxSize::Unbound, font)
+}
+"""
+
+
 def planned_files() -> dict[Path, bytes]:
     files: dict[Path, bytes] = {}
-    standalone_ui = render(COMPONENTS / "shared" / "ui.rs.in", {"CRATE_ATTR": ""})
+    standalone_ui = render(
+        COMPONENTS / "shared" / "ui.rs.in",
+        {"CRATE_ATTR": "", "FONTS_HELPER": STANDALONE_FONTS_HELPER},
+    )
+    embedded_ui = render(
+        COMPONENTS / "shared" / "ui.rs.in",
+        {"CRATE_ATTR": "", "FONTS_HELPER": ""},
+    )
     workspace_ui = render(
         COMPONENTS / "shared" / "ui.rs.in",
-        {"CRATE_ATTR": '#![cfg_attr(not(feature = "std"), no_std)]\n'},
+        {
+            "CRATE_ATTR": '#![cfg_attr(not(feature = "std"), no_std)]\n',
+            "FONTS_HELPER": WORKSPACE_FONTS_HELPER,
+        },
     )
+    ui_font_bytes = (COMPONENTS / "shared" / "assets" / "ui_geist.mirx").read_bytes()
 
     for target in TARGETS:
         source_dir = COMPONENTS / "targets" / target.name
@@ -107,7 +143,11 @@ def planned_files() -> dict[Path, bytes]:
             files[standalone / "build.rs"] = render(
                 source_dir / "build.rs.in", standalone_replacements
             )
-        files[standalone / "src" / "ui.rs"] = standalone_ui
+        files[standalone / "src" / "ui.rs"] = (
+            embedded_ui if target.name == "esp32c3" else standalone_ui
+        )
+        if target.name != "esp32c3":
+            files[standalone / "assets" / "ui_geist.mirx"] = ui_font_bytes
 
         files[workspace / "Cargo.toml"] = render(
             source_dir / "Cargo.toml.in", workspace_replacements
@@ -147,6 +187,7 @@ def planned_files() -> dict[Path, bytes]:
             )
 
     files[TEMPLATES / "workspace" / "app" / "src" / "lib.rs"] = workspace_ui
+    files[TEMPLATES / "workspace" / "app" / "assets" / "ui_geist.mirx"] = ui_font_bytes
     files[TEMPLATES / "workspace" / "app" / "Cargo.toml"] = render(
         COMPONENTS / "shared" / "app.Cargo.toml.in",
         {},
@@ -218,7 +259,7 @@ def check() -> int:
             continue
         failed = True
         print(f"out of date: {path.relative_to(ROOT)}")
-        if path.suffix == ".jar":
+        if path.suffix in {".jar", ".mirx"}:
             continue
         actual_text = actual.decode("utf-8", errors="replace").splitlines()
         expected_text = expected.decode("utf-8", errors="replace").splitlines()

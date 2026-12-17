@@ -41,7 +41,9 @@ fn main() -> ! {
         },
     );
 
-    let mut app = App::new(backend);
+    let mut app = App::builder(backend)
+        .with_config(AppConfig::mcu_standard())
+        .build();
     app.with_default_systems();
 
 {% if dynamic-modules %}    app.add_resource(mirui::ecs::MonoClock::new(|| {
@@ -56,7 +58,8 @@ fn main() -> ! {
     app.install_module(&panel).expect("install panel");
     let root = app.spawn_root().id();
     app.compose(root, panel.mount("panel"));
-{% else %}    let root = app.spawn_root().id();
+{% else %}    app.with_theme(template_app::theme(true));
+    let root = app.spawn_root().id();
     app.compose(root, template_app::build_ui());
 {% endif %}    app.run();
     unreachable!();
