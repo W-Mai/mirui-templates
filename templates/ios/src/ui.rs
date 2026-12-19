@@ -773,7 +773,7 @@ mod tests {
     use mirui::ecs::Entity;
     use mirui::input::event::sim::{SimCommand, SimulatedInput, sim_input_system};
     use mirui::surface::framebuf::FramebufSurface;
-    use mirui::surface::{InputEvent, PointerKind};
+    use mirui::surface::{InputEvent, PointerButton, PointerKind};
 
     type TestApp = App<FramebufSurface<fn(&[u8], PhysicalRect)>>;
 
@@ -792,6 +792,7 @@ mod tests {
                 InputEvent::PointerDown {
                     id: 0,
                     kind: PointerKind::Mouse,
+                    button: PointerButton::Primary,
                     x,
                     y,
                 },
@@ -801,6 +802,7 @@ mod tests {
                 InputEvent::PointerUp {
                     id: 0,
                     kind: PointerKind::Mouse,
+                    button: PointerButton::Primary,
                     x,
                     y,
                 },
