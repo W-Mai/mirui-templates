@@ -5,7 +5,7 @@ exclude = ["modules/panel.mirx", "assets/ui_geist.mirx"]
 [placeholders.mirui-version]
 type = "string"
 prompt = "mirui version to depend on"
-default = "0.62"
+default = "0.63"
 regex = "^\\d+\\.\\d+(\\.\\d+)?$"
 
 [placeholders.backend]
