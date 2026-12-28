@@ -12,6 +12,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `tui` template: cell-native terminal application powered by `CrosstermSurface` (`features = ["crossterm"]`), `App::try_step()`, `SplitPane`, `CodeEditor`, `KeyboardFocusPlugin`, `KeymapPlugin` + `HelpBar`, and headless `MemoryTuiSurface` unit tests.
+- `desktop` template and workspace desktop target add `softbuffer` (`SoftbufferHost`) as a zero-C-dependency CPU rendering backend alongside `wgpu` and `sdl`.
+- Standalone and workspace ESP32-C3 templates add a compact 15–25 KiB IRAM `rwtext_hook.x` linker hook, `build.rs`, and QIO 80 MHz `espflash` runner aligned with the `mirui` ESP32-C3 tuning guide.
 - Standalone and workspace ESP32-C3 templates can embed a dynamic counter module. The desktop variant watches the same module bundle and reapplies its installer on reload.
 
 - `desktop` template and workspace desktop target support WGPU or SDL selection during project generation.

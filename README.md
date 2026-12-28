@@ -25,9 +25,10 @@ Use `templates/workspace` in the same command to generate a shared app and separ
 ## Available templates
 
 - **[Workspace](templates/workspace/README.md)** · One shared UI library with desktop, browser, ESP32-C3, Android, and iOS targets.
-- **[Desktop](templates/desktop/README.md)** · Single-crate WGPU or SDL project.
+- **[Desktop](templates/desktop/README.md)** · Single-crate WGPU, Softbuffer (zero C deps), or SDL project.
+- **[Terminal (TUI)](templates/tui/README.md)** · Cell-native `CrosstermSurface` terminal app with `SplitPane`, `CodeEditor`, `KeyboardFocusPlugin`, and `HelpBar`.
 - **[WebAssembly](templates/wasm/README.md)** · Browser Canvas 2D with [Trunk](https://trunkrs.dev) for local development.
-- **[ESP32-C3](templates/esp32c3/README.md)** · Single-crate framebuffer app using esp-hal.
+- **[ESP32-C3](templates/esp32c3/README.md)** · Single-crate framebuffer app using `esp-hal` 1.3, static BSS framebuffer, `SwQuality::CRISP`, and IRAM `rwtext_hook.x`.
 - **[Android](templates/android/README.md)** · Gradle-packaged NativeActivity app with WGPU or software rasterization.
 - **[iOS](templates/ios/README.md)** · Xcode project for iPhone and iPad with WGPU or software rasterization.
 
@@ -47,19 +48,21 @@ Enable `dynamic-modules` when generating a desktop, ESP32-C3, or workspace proje
 | Runtime | Template | mirui feature | Verification |
 |---------|----------|---------------|--------------|
 | Desktop WGPU | `desktop`, `workspace/targets/desktop` | `wgpu` | CI build |
+| Desktop Softbuffer | `desktop`, `workspace/targets/desktop` | `softbuffer` | CI build (zero C deps) |
 | SDL software | `desktop`, `workspace/targets/desktop` | `sdl` | CI build |
+| Terminal (TUI) | `tui` | `crossterm` | CI build & headless `MemoryTuiSurface` tests |
 | Browser Canvas 2D | `wasm`, `workspace/targets/wasm` | `web-canvas` | CI WebAssembly build |
 | Android WGPU | `android`, `workspace/targets/android` | `wgpu-android` | CI AArch64 APK build |
 | Android software | `android`, `workspace/targets/android` | `wgpu-android` | CI AArch64 APK build |
 | iOS WGPU | `ios`, `workspace/targets/ios` | `wgpu` | CI unsigned arm64 simulator app build |
 | iOS software | `ios`, `workspace/targets/ios` | `wgpu` | CI unsigned arm64 simulator app build |
-| ESP32-C3 framebuffer | `esp32c3`, `workspace/targets/esp32c3` | no backend feature | RISC-V cross-build; complete ST7735S wiring is verified in `mirui-examples` |
+| ESP32-C3 framebuffer | `esp32c3`, `workspace/targets/esp32c3` | `log-max-level-off` (`default-features = false`) | RISC-V cross-build; complete ST7735S wiring is verified in `mirui-examples` |
 
 </details>
 
 SDL projects build and statically link SDL2 through the `sdl2` crate's `bundled` and `static-link` features. A C compiler and CMake are needed to build; no separate SDL2 development package or `LIBRARY_PATH` setting is needed. A binary built for one operating system and architecture still depends on that platform's system libraries and cannot be treated as a universal executable.
 
-mirui also exposes `sdl-gpu`, `linux-fb`, `linux-drm`, and `nuttx`. These backends do not have dedicated generator templates in this repository. ESP32-S3, RP2040, STM32, and other MCUs can reuse the shared `no_std` app structure, but need target-specific allocator, clock, input, framebuffer flush, and panel code.
+mirui also exposes `sdl-gpu`, `linux-fb`, `linux-drm`, and `nuttx`. These backends do not have dedicated generator templates in this repository. ESP32-S3, RP2040, STM32, and other MCUs can reuse the shared `no_std` app structure (see the [mirui tuning guides](https://mirui.rs/docs/tuning/)), but need target-specific allocator, clock, input, framebuffer flush, and panel code.
 
 The ESP32-C3 templates keep antialiasing and profiling explicit: enable `quad-aa` for transformed-edge quality or `perf` for frame timing. Both stay off by default so a generated firmware starts with the smaller embedded configuration.
 

@@ -20,6 +20,8 @@ lto = "fat"
 codegen-units = 1
 strip = true"""
 
+TUI_RELEASE_PROFILE = DESKTOP_RELEASE_PROFILE
+
 MOBILE_RELEASE_PROFILE = """[profile.release]
 opt-level = "s"
 lto = "fat"
@@ -228,6 +230,22 @@ def planned_files() -> dict[Path, bytes]:
     )
     files[TEMPLATES / "desktop" / ".cargo" / "config.toml"] = desktop_cargo_config
     files[TEMPLATES / "workspace" / ".cargo" / "config.toml"] = desktop_cargo_config
+
+    tui_source = COMPONENTS / "targets" / "tui"
+    tui_dest = TEMPLATES / "tui"
+    tui_replacements = {
+        "PACKAGE_NAME": "{{project-name}}",
+        "RELEASE_PROFILE": TUI_RELEASE_PROFILE,
+    }
+    files[tui_dest / "Cargo.toml"] = render(
+        tui_source / "Cargo.toml.in", tui_replacements
+    )
+    files[tui_dest / "src" / "main.rs"] = render(
+        tui_source / "main.rs.in", tui_replacements
+    )
+    files[tui_dest / "src" / "ui.rs"] = render(
+        tui_source / "ui.rs.in", tui_replacements
+    )
 
     for asset_name in ("panel.rs", "panel.mirx", "panel.bind.rs"):
         asset_bytes = (COMPONENTS / "dynamic" / asset_name).read_bytes()

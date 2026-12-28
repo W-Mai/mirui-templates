@@ -66,6 +66,35 @@ jobs:
             --silent
           cd testfoo-dyn && cargo check && cargo fmt --all --check
 
+  # Terminal (TUI) template — CrosstermSurface, zero C/GPU deps, host build & headless MemoryTuiSurface tests
+  tui:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-15, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install cargo-generate
+        run: cargo install cargo-generate --version ${{ env.CARGO_GENERATE_VERSION }} --locked
+      - name: Generate
+        shell: bash
+        run: |
+          MIRUI_VERSION=$(sed -n 's/^default = "\(.*\)"/\1/p' templates/tui/cargo-generate.toml | head -1)
+          cargo generate \
+            --path templates/tui \
+            --name testfoo \
+            --define mirui-version=$MIRUI_VERSION \
+            --silent
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: testfoo
+      - name: Build and test
+        shell: bash
+        run: cd testfoo && cargo build && cargo test
+      - name: Check generated Rust formatting
+        run: cd testfoo && cargo fmt --all --check
+
   # Cargo workspace template — desktop binary on host, esp32c3 binary
   # cross-compiled to riscv32imc.
   workspace:
@@ -333,7 +362,7 @@ jobs:
 
   publish-mobile:
     if: github.event_name == 'push'
-    needs: [template-consistency, desktop, workspace, esp32c3, wasm, android, ios]
+    needs: [template-consistency, desktop, tui, workspace, esp32c3, wasm, android, ios]
     runs-on: ubuntu-latest
     permissions:
       contents: write
