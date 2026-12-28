@@ -1,7 +1,8 @@
 use mirui::anim::{SNAPPY, Tween};
 use mirui::app::Setup;
 use mirui::prelude::*;
-use mirui::ui::widgets::{Button, Text, TransformOrigin};
+use mirui::render::command::DrawCommand;
+use mirui::ui::widgets::{Button, Text};
 
 const CARD: StylePreset = style!(
     bg_color: ColorToken::SurfaceVariant,
@@ -34,14 +35,46 @@ fn increment(state: model!(PanelState)) {
     state.increment();
 }
 
+#[component]
+pub struct PulseBar {
+    pub frac: Fixed,
+}
+
+#[view(component = PulseBar, name = "PulseBar", priority = 60)]
+fn pulse_bar_render(bar: component!(), theme: res!(Theme), paint: paint!()) {
+    let area = paint.rect();
+    let transform = paint.transform();
+    let radius = area.h / Fixed::from_int(2);
+    paint.draw(&DrawCommand::Fill {
+        area,
+        transform,
+        quad: None,
+        color: theme.resolve(ColorToken::Secondary),
+        radius,
+        opa: 255,
+    });
+    let fill_w = area.w * bar.frac.clamp(Fixed::ZERO, Fixed::ONE);
+    if fill_w > Fixed::ZERO {
+        paint.draw(&DrawCommand::Fill {
+            area: Rect::new(area.x, area.y, fill_w, area.h),
+            transform,
+            quad: None,
+            color: theme.resolve(ColorToken::Primary),
+            radius: radius.min(fill_w / Fixed::from_int(2)),
+            opa: 255,
+        });
+    }
+}
+
 #[animate(component = Pulse, export)]
-fn pulse(value: motion!(), style: component!(mut Style)) {
-    style.layout.width = Dimension::Px(value);
+fn pulse(value: motion!(), bar: component!(mut PulseBar)) {
+    bar.frac = value;
 }
 
 #[install(export)]
 pub fn setup(app: &mut Setup<'_>) {
     app.with_style_sheet(StyleSheet::new().class("panel_card", CARD));
+    app.with_widget(pulse_bar_render::view());
     app.add_system(Pulse::system());
 }
 
@@ -64,9 +97,10 @@ pub fn panel(state: model!(PanelState)) -> Entity {
                 grow: 1.0,
                 align: AlignItems::Center,
                 justify: JustifyContent::Center,
+                row_gap: 6,
                 bg_color: ${ if state.count() % 2 == 0 { ColorToken::SurfaceVariant } else { ColorToken::Surface } },
                 animate: (bg_color = SNAPPY)
-            ) [TransformOrigin::CENTER] {
+            ) {
                 Text (
                     id: "dynamic_panel_count",
                     capacity: 24,
@@ -76,8 +110,9 @@ pub fn panel(state: model!(PanelState)) -> Entity {
                     text_color: ColorToken::OnSurface,
                     ${ format_args!("Count: {}", state.count()) }
                 )
-                View (id: "panel_pulse", width: 4, height: 2, bg_color: ColorToken::Primary) [
-                    Pulse(Tween::ease_to(Fixed::from_int(4), Fixed::from_int(40), 400).into()),
+                View (id: "panel_pulse", width: 40, height: 4) [
+                    PulseBar { frac: Fixed::from_ratio(1, 10) },
+                    Pulse(Tween::ease_to(Fixed::from_ratio(1, 10), Fixed::ONE, 400).into()),
                 ]
             }
             Row (width: Dimension::FULL, column_gap: 4) {
