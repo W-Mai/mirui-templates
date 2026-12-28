@@ -19,6 +19,6 @@ The `wgpu` selection renders mirui commands directly with WGPU. The `sw` selecti
 
 The application supports iPhone and iPad portrait and landscape configurations. Its mirui `App`, ECS world, and reactive state survive normal suspend/resume while the drawable surface is recreated. Focused text inputs open the native software keyboard, and native memory warnings release reconstructible caches without discarding application state.
 
-`SoftwareUploadConfig::default()` uses native device density within a 32 MiB CPU framebuffer budget. If the native framebuffer exceeds the budget, mirui selects the highest fitting scale. Change the policy or budget in `src/lib.rs` when a device needs a different memory/quality tradeoff.
+`software_mobile_host` uses native device density within a 32 MiB CPU framebuffer budget (`SoftwareUploadSurface::builder` can customize presentation policy or budget if constructing `MobileHost::new` manually). The `sw` path configures `.affine()` on `AppBuilder` so 3D projection tables are omitted until you opt in with `.projective()`, and release builds set `panic = "abort"` for smaller static FFI archives.
 
 The renderer uses the full iOS drawable. The generated root applies logical safe-area insets around the Dynamic Island, home indicator, and system bars while allowing edge-to-edge backgrounds through `ignore_safe_area()`.

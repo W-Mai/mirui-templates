@@ -1,7 +1,8 @@
-use mirui::prelude::*;
+{% if dynamic-modules %}{% if @@BACKEND_VAR@@ != "softbuffer" %}use mirui::app::StepOutcome;
+{% endif %}{% endif %}use mirui::prelude::*;
 {% if @@BACKEND_VAR@@ == "sdl" %}use mirui::surface::sdl::SdlSurface;
-{% else %}use mirui::render::wgpu::WgpuRendererFactory;
-use mirui::surface::wgpu_surface::WgpuSurface;
+{% elsif @@BACKEND_VAR@@ == "softbuffer" %}use mirui::surface::softbuffer::SoftbufferHost;
+{% else %}use mirui::surface::wgpu_surface::WgpuSurface;
 {% endif %}{% if dynamic-modules %}use mirvm::{MirvmAppExt, ModuleResourcesPlugin};
 use std::{cell::Cell, path::PathBuf, rc::Rc};
 
@@ -14,21 +15,62 @@ const INITIAL_PANEL_MIRX: &[u8] = include_bytes!("@@MODULES_REL_PREFIX@@/modules
 @@APP_IMPORT@@
 {% endif %}
 fn main() {
-{% if @@BACKEND_VAR@@ == "sdl" %}    let backend = SdlSurface::new("{{project-name}}", 480, 320);
-{% if dynamic-modules %}    let mut app = App::new(backend);
-{% else %}    let mut app = App::builder(backend)
-        .with_fonts(template_app::fonts())
-        .build();
-{% endif %}{% else %}    let backend = WgpuSurface::new("{{project-name}}", 480, 320).expect("WGPU initialization failed");
-{% if dynamic-modules %}    let mut app = App::builder(backend)
-        .with_factory(WgpuRendererFactory::new())
-        .build();
-{% else %}    let mut app = App::builder(backend)
-        .with_factory(WgpuRendererFactory::new())
-        .with_fonts(template_app::fonts())
-        .build();
-{% endif %}{% endif %}    app.with_default_systems();
-{% if dynamic-modules %}
+{% if @@BACKEND_VAR@@ == "softbuffer" %}{% if dynamic-modules %}    let mirx_path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("@@MODULES_MANIFEST_REL@@");
+    let panel_reloaded = Rc::new(Cell::new(false));
+    let reloaded_hook = Rc::clone(&panel_reloaded);
+    SoftbufferHost::new("{{project-name}}", 480, 320)
+        .run_with_hooks(
+            move |surface, _waker| {
+                let reloaded = Rc::clone(&panel_reloaded);
+                let mut app = App::builder(surface).build();
+                app.add_plugin(
+                    ModuleResourcesPlugin::new()
+                        .with_watched_file_fallback(
+                            panel_bind::MODULE_NAME,
+                            mirx_path,
+                            INITIAL_PANEL_MIRX,
+                        )
+                        .on_sync(move |event| {
+                            if event.token == panel_bind::MODULE_NAME
+                                && event.is_reload
+                                && event.error.is_none()
+                            {
+                                reloaded.set(true);
+                            }
+                        }),
+                );
+
+                let root = app.spawn_root().id();
+                app.install_module(panel_bind::MODULE_NAME)
+                    .expect("install panel");
+                app.compose(root, panel_bind::panel());
+                app
+            },
+            move |app, _tick| {
+                if reloaded_hook.replace(false) {
+                    if let Err(error) = app.install_module(panel_bind::MODULE_NAME) {
+                        eprintln!("Could not install reloaded panel: {error:?}");
+                    }
+                }
+                true
+            },
+        )
+        .expect("softbuffer host failed");
+{% else %}    SoftbufferHost::new("{{project-name}}", 480, 320)
+        .run(|surface| {
+            let mut app = App::builder(surface)
+                .fonts(template_app::fonts())
+                .theme(template_app::theme(true))
+                .build();
+            let root = app.spawn_root().id();
+            app.compose(root, template_app::build_ui());
+            app
+        })
+        .expect("softbuffer host failed");
+{% endif %}{% else %}{% if @@BACKEND_VAR@@ == "sdl" %}    let backend = SdlSurface::new("{{project-name}}", 480, 320).expect("SDL initialization failed");
+{% else %}    let backend = WgpuSurface::new("{{project-name}}", 480, 320).expect("WGPU initialization failed");
+{% endif %}{% if dynamic-modules %}    let mut app = App::builder(backend).build();
+
     let mirx_path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("@@MODULES_MANIFEST_REL@@");
     let panel_reloaded = Rc::new(Cell::new(false));
     let reloaded = Rc::clone(&panel_reloaded);
@@ -49,16 +91,29 @@ fn main() {
     app.install_module(panel_bind::MODULE_NAME)
         .expect("install panel");
     app.compose(root, panel_bind::panel());
-    while !app.tick() {
+    loop {
+        match app.try_step() {
+            Ok(StepOutcome::Quit) => break,
+            Ok(StepOutcome::Presented) => {}
+            Ok(StepOutcome::Idle) => {
+                std::thread::sleep(std::time::Duration::from_millis(8));
+            }
+            Err(error) => {
+                eprintln!("Frame render error: {error:?}");
+                std::thread::sleep(std::time::Duration::from_millis(16));
+            }
+        }
         if panel_reloaded.replace(false) {
             if let Err(error) = app.install_module(panel_bind::MODULE_NAME) {
                 eprintln!("Could not install reloaded panel: {error:?}");
             }
         }
     }
-{% else %}
-    app.with_theme(template_app::theme(true));
+{% else %}    let mut app = App::builder(backend)
+        .fonts(template_app::fonts())
+        .theme(template_app::theme(true))
+        .build();
     let root = app.spawn_root().id();
     app.compose(root, template_app::build_ui());
     app.run();
-{% endif %}}
+{% endif %}{% endif %}}

@@ -14,6 +14,19 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 COMPONENTS = ROOT / "components"
 TEMPLATES = ROOT / "templates"
+DESKTOP_RELEASE_PROFILE = """[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true"""
+
+MOBILE_RELEASE_PROFILE = """[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "abort\""""
+
 RELEASE_PROFILE = """[profile.release]
 opt-level = "s"
 lto = "fat"
@@ -45,11 +58,11 @@ class Target:
 
 
 TARGETS = (
-    Target("desktop", "desktop", "desktop", "main.rs"),
+    Target("desktop", "desktop", "desktop", "main.rs", DESKTOP_RELEASE_PROFILE),
     Target("wasm", "wasm", "wasm", "lib.rs", WASM_RELEASE_PROFILE),
     Target("esp32c3", "esp32c3", "target-esp32c3", "main.rs", ESP32C3_PROFILES),
-    Target("android", "android", "target-android", "lib.rs"),
-    Target("ios", "ios", "target-ios", "lib.rs"),
+    Target("android", "android", "target-android", "lib.rs", MOBILE_RELEASE_PROFILE),
+    Target("ios", "ios", "target-ios", "lib.rs", MOBILE_RELEASE_PROFILE),
 )
 
 
@@ -68,9 +81,9 @@ const UI_FONT: &[u8] = include_bytes!("../assets/ui_geist.mirx");
 
 /// Load the bundled Geist UI typeface for desktop, web, and mobile targets.
 pub fn fonts() -> mirui::render::font::FontManager {
-    let font = mirui::render::font::Font::from_mirx("Geist", 14, UI_FONT, &Default::default())
-        .expect("decode bundled UI font");
-    mirui::render::font::FontManager::new(mirui::core::cache::MaxSize::Unbound, font)
+    let font =
+        mirui::render::font::Font::from_mirx("Geist", 14, UI_FONT).expect("decode bundled UI font");
+    mirui::render::font::FontManager::new(mirui::core::cache::MaxSize::Bytes(4 * 1024 * 1024), font)
 }
 """
 
@@ -81,9 +94,9 @@ const UI_FONT: &[u8] = include_bytes!("../assets/ui_geist.mirx");
 /// Load the bundled Geist UI typeface for desktop, web, and mobile targets.
 #[cfg(feature = "std")]
 pub fn fonts() -> mirui::render::font::FontManager {
-    let font = mirui::render::font::Font::from_mirx("Geist", 14, UI_FONT, &Default::default())
-        .expect("decode bundled UI font");
-    mirui::render::font::FontManager::new(mirui::core::cache::MaxSize::Unbound, font)
+    let font =
+        mirui::render::font::Font::from_mirx("Geist", 14, UI_FONT).expect("decode bundled UI font");
+    mirui::render::font::FontManager::new(mirui::core::cache::MaxSize::Bytes(4 * 1024 * 1024), font)
 }
 """
 

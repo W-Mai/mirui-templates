@@ -1,6 +1,6 @@
 [template]
 cargo_generate_version = ">=0.18.0"
-exclude = ["assets/ui_geist.mirx"]
+exclude = ["assets/ui_geist.mirx", "android/gradle/wrapper/gradle-wrapper.jar"]
 
 [placeholders.mirui-version]
 type = "string"

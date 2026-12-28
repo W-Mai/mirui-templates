@@ -805,7 +805,6 @@ mod tests {
     fn assert_fits(width: u16, height: u16) {
         let mut app = App::headless(width, height);
         app.with_theme(theme(true));
-        app.with_default_systems();
         let root = app.spawn_root().id();
         app.compose(root, build_ui());
         app.render().unwrap();
@@ -840,7 +839,6 @@ mod tests {
     fn controls_update_the_visible_state() {
         let mut app = App::headless(480, 320);
         app.with_theme(theme(true));
-        app.with_default_systems();
         app.add_system(sim_input_system::system());
         let root = app.spawn_root().id();
         app.compose(root, build_ui());

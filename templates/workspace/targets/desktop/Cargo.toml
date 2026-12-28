@@ -7,7 +7,9 @@ authors = ["{{authors}}"]
 [dependencies]
 {% if desktop-backend == "sdl" %}
 mirui = { version = "{{mirui-version}}", features = ["sdl"] }
-sdl2 = { version = "0.37", features = ["bundled", "static-link"] }
+sdl2 = { version = "0.39", features = ["bundled", "static-link"] }
+{% elsif desktop-backend == "softbuffer" %}
+mirui = { version = "{{mirui-version}}", features = ["softbuffer"] }
 {% else %}
 mirui = { version = "{{mirui-version}}", features = ["wgpu"] }
 {% endif %}

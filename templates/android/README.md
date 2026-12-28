@@ -24,7 +24,7 @@ The manifest uses a placeholder application icon and disables cloud backup and d
 
 The generated application follows Android configuration changes instead of locking one orientation. Its mirui `App`, ECS world, and reactive state survive NativeActivity suspend/resume while the native window and swapchain are recreated. Focused text inputs open the native software keyboard, and native memory warnings release reconstructible caches without discarding application state.
 
-`SoftwareUploadConfig::default()` uses native device density within a 32 MiB CPU framebuffer budget. If the native framebuffer exceeds the budget, mirui selects the highest fitting scale. Change the policy or budget in `src/lib.rs` when a device needs a different memory/quality tradeoff.
+`software_mobile_host` uses native device density within a 32 MiB CPU framebuffer budget (`SoftwareUploadSurface::builder` can customize presentation policy or budget if constructing `MobileHost::new` manually). The `sw` path configures `.affine()` on `AppBuilder` so 3D projection tables are omitted until you opt in with `.projective()`, and release builds set `panic = "abort"` for smaller FFI libraries.
 
 The generated root keeps interactive content inside Android system bars and display cutouts. Call `app.spawn_root().ignore_safe_area().id()` only when fullscreen content should occupy those regions.
 

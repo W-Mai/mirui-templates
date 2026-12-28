@@ -13,7 +13,7 @@ The shared application starts with an interactive mode card and live slider. Mob
 │   ├── Cargo.toml
 │   └── src/lib.rs         # #[compose] pub fn build_ui()
 └── targets/
-    ├── desktop/           # WGPU or SDL2 binary
+    ├── desktop/           # WGPU, Softbuffer, or SDL2 binary
     │   ├── Cargo.toml
     │   └── src/main.rs
     ├── esp32c3/           # ESP32-C3 binary, framebuffer + esp-hal stack
@@ -48,7 +48,7 @@ cargo run -p desktop
 Desktop and ESP32-C3 use the responsive counter in `modules/panel.mirx`. After editing `modules/panel.rs`, run `mircc modules/panel.rs` to reload the running desktop app. Rebuild and flash the ESP32-C3 firmware to apply the updated bundle.
 {% endif %}
 
-The generated desktop target uses the selected `desktop-backend` (`wgpu` by default). Selecting `sdl` builds and statically links SDL2; install a C compiler and CMake, but no separate SDL2 development package or library path is needed. The executable still depends on its operating system's libraries.
+The generated desktop target uses the selected `desktop-backend` (`wgpu` by default). Selecting `softbuffer` runs the CPU software renderer with zero C dependencies. Selecting `sdl` builds and statically links SDL2; install a C compiler and CMake, but no separate SDL2 development package or library path is needed. The executable still depends on its operating system's libraries.
 
 ESP32-C3:
 

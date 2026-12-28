@@ -8,7 +8,7 @@ default = []
 std = ["mirui/std"{% if dynamic-modules %}, "mirvm/std"{% endif %}]
 
 [dependencies]
-mirui = { version = "{{mirui-version}}", default-features = false, features = ["quad-aa"] }
+mirui = { version = "{{mirui-version}}", default-features = false }
 {% if dynamic-modules %}
 mirvm = { version = "{{mirui-version}}", default-features = false }
 {% endif %}

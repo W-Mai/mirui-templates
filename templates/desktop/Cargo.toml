@@ -7,7 +7,9 @@ authors = ["{{authors}}"]
 [dependencies]
 {% if backend == "sdl" %}
 mirui = { version = "{{mirui-version}}", features = ["sdl"] }
-sdl2 = { version = "0.37", features = ["bundled", "static-link"] }
+sdl2 = { version = "0.39", features = ["bundled", "static-link"] }
+{% elsif backend == "softbuffer" %}
+mirui = { version = "{{mirui-version}}", features = ["softbuffer"] }
 {% else %}
 mirui = { version = "{{mirui-version}}", features = ["wgpu"] }
 {% endif %}
@@ -16,7 +18,7 @@ mirvm = { version = "{{mirui-version}}", features = ["std"] }
 {% endif %}
 
 [profile.release]
-opt-level = "s"
+opt-level = 3
 lto = "fat"
 codegen-units = 1
 strip = true

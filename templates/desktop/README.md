@@ -8,7 +8,7 @@ A mirui desktop application using the selected `{{backend}}` renderer.
 cargo run
 ```
 
-The `wgpu` option renders through a native GPU surface. The `sdl` option uses the software renderer and builds SDL2 from source with static linking. Building SDL requires a C compiler and CMake, but no manually installed SDL2 library or `LIBRARY_PATH` setting. Both outputs are platform-specific and may still depend on operating-system libraries.
+The `wgpu` option renders through a native GPU surface. The `softbuffer` option uses a zero-C-dependency CPU software renderer (`winit` + `softbuffer`, or `IOSurface` + `CALayer` on macOS). The `sdl` option uses the software renderer and builds SDL2 from source with static linking (requiring a C compiler and CMake, with no manually installed SDL2 library or `LIBRARY_PATH` setting). All outputs are platform-specific and may still depend on operating-system libraries.
 
 ## Layout
 

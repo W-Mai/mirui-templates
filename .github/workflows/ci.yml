@@ -24,7 +24,7 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest, macos-15, windows-latest]
-        backend: [wgpu, sdl]
+        backend: [wgpu, softbuffer, sdl]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -53,7 +53,7 @@ jobs:
       - name: Check generated Rust formatting
         run: cd testfoo && cargo fmt --all --check
       - name: Generate and verify dynamic-modules mode
-        if: matrix.backend == 'wgpu' && matrix.os == 'ubuntu-latest'
+        if: matrix.backend != 'sdl' && matrix.os == 'ubuntu-latest'
         shell: bash
         run: |
           MIRUI_VERSION=$(sed -n 's/^default = "\(.*\)"/\1/p' templates/desktop/cargo-generate.toml | head -1)
@@ -61,7 +61,7 @@ jobs:
             --path templates/desktop \
             --name testfoo-dyn \
             --define mirui-version=$MIRUI_VERSION \
-            --define backend=wgpu \
+            --define backend=${{ matrix.backend }} \
             --define dynamic-modules=true \
             --silent
           cd testfoo-dyn && cargo check && cargo fmt --all --check
@@ -72,7 +72,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        backend: [wgpu, sdl]
+        backend: [wgpu, softbuffer, sdl]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable

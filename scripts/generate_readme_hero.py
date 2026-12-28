@@ -57,19 +57,19 @@ fn render_frame(
 ) {
     let phys_w = logical_w * scale;
     let phys_h = logical_h * scale;
-    let surface = FramebufSurface::with_scale(
-        phys_w,
-        phys_h,
-        Fixed::from_int(scale as i32),
-        |_, _| {},
-    );
-    let mut builder = App::builder(surface);
-    if use_ui_font {
-        builder = builder.with_fonts(template_app::fonts());
-    }
-    let mut app = builder.build();
-    app.with_theme(template_app::theme(dark));
-    app.with_default_systems();
+    let surface = FramebufSurface::builder(phys_w, phys_h, |_, _| {})
+        .scale(Fixed::from_int(scale as i32))
+        .build();
+    let mut app = if use_ui_font {
+        App::builder(surface)
+            .fonts(template_app::fonts())
+            .theme(template_app::theme(dark))
+            .build()
+    } else {
+        App::builder(surface)
+            .theme(template_app::theme(dark))
+            .build()
+    };
     let root = app.spawn_root().id();
     app.compose(root, template_app::build_ui());
     app.render().expect("render hero frame");

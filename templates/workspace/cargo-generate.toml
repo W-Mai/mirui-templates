@@ -1,6 +1,6 @@
 [template]
 cargo_generate_version = ">=0.18.0"
-exclude = ["modules/panel.mirx", "app/assets/ui_geist.mirx"]
+exclude = ["modules/panel.mirx", "app/assets/ui_geist.mirx", "targets/android/android/gradle/wrapper/gradle-wrapper.jar"]
 
 [placeholders.mirui-version]
 type = "string"
@@ -11,7 +11,7 @@ regex = "^\\d+\\.\\d+(\\.\\d+)?$"
 [placeholders.desktop-backend]
 type = "string"
 prompt = "Desktop renderer"
-choices = ["wgpu", "sdl"]
+choices = ["wgpu", "softbuffer", "sdl"]
 default = "wgpu"
 
 [placeholders.android-backend]

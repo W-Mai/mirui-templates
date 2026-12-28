@@ -3,7 +3,6 @@
 #![cfg(target_arch = "wasm32")]
 
 use mirui::prelude::*;
-use mirui::render::web_canvas::WebCanvasRendererFactory;
 use mirui::surface::web_canvas::WebCanvasSurface;
 use wasm_bindgen::JsCast;
 use wasm_bindgen::prelude::*;
@@ -24,14 +23,11 @@ pub fn start() {
         .dyn_into::<web_sys::HtmlCanvasElement>()
         .expect("element is not <canvas>");
 
-    let surface = WebCanvasSurface::new(canvas);
-    let factory = WebCanvasRendererFactory::new();
+    let surface = WebCanvasSurface::new(canvas).expect("web-canvas initialization failed");
     let mut app = App::builder(surface)
-        .with_factory(factory)
-        .with_fonts(template_app::fonts())
+        .fonts(template_app::fonts())
+        .theme(template_app::theme(true))
         .build();
-    app.with_theme(template_app::theme(true));
-    app.with_default_systems();
 
     let root = app.spawn_root().id();
     app.compose(root, template_app::build_ui());

@@ -63,9 +63,9 @@ const UI_FONT: &[u8] = include_bytes!("../assets/ui_geist.mirx");
 /// Load the bundled Geist UI typeface for desktop, web, and mobile targets.
 #[cfg(feature = "std")]
 pub fn fonts() -> mirui::render::font::FontManager {
-    let font = mirui::render::font::Font::from_mirx("Geist", 14, UI_FONT, &Default::default())
-        .expect("decode bundled UI font");
-    mirui::render::font::FontManager::new(mirui::core::cache::MaxSize::Unbound, font)
+    let font =
+        mirui::render::font::Font::from_mirx("Geist", 14, UI_FONT).expect("decode bundled UI font");
+    mirui::render::font::FontManager::new(mirui::core::cache::MaxSize::Bytes(4 * 1024 * 1024), font)
 }
 
 #[compose]
@@ -817,7 +817,6 @@ mod tests {
     fn assert_fits(width: u16, height: u16) {
         let mut app = App::headless(width, height);
         app.with_theme(theme(true));
-        app.with_default_systems();
         let root = app.spawn_root().id();
         app.compose(root, build_ui());
         app.render().unwrap();
@@ -852,7 +851,6 @@ mod tests {
     fn controls_update_the_visible_state() {
         let mut app = App::headless(480, 320);
         app.with_theme(theme(true));
-        app.with_default_systems();
         app.add_system(sim_input_system::system());
         let root = app.spawn_root().id();
         app.compose(root, build_ui());
