@@ -41,7 +41,12 @@ strip = true
 panic = "abort"
 """
 
-ESP32C3_PROFILES = RELEASE_PROFILE + """
+ESP32C3_PROFILES = """[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"
 
 [profile.dev.package.esp-hal]
 opt-level = 2
@@ -156,6 +161,18 @@ def planned_files() -> dict[Path, bytes]:
             files[standalone / "build.rs"] = render(
                 source_dir / "build.rs.in", standalone_replacements
             )
+        if target.name == "esp32c3":
+            esp32c3_build = render(source_dir / "build.rs.in", standalone_replacements)
+            esp32c3_hook = (source_dir / "rwtext_hook.x").read_bytes()
+            esp32c3_cfg = render(
+                source_dir / "cargo-config.toml.in", standalone_replacements
+            )
+            files[standalone / "build.rs"] = esp32c3_build
+            files[standalone / "rwtext_hook.x"] = esp32c3_hook
+            files[standalone / ".cargo" / "config.toml"] = esp32c3_cfg
+            files[workspace / "build.rs"] = esp32c3_build
+            files[workspace / "rwtext_hook.x"] = esp32c3_hook
+            files[workspace / ".cargo" / "config.toml"] = esp32c3_cfg
         files[standalone / "src" / "ui.rs"] = (
             embedded_ui if target.name == "esp32c3" else standalone_ui
         )
@@ -219,7 +236,7 @@ def planned_files() -> dict[Path, bytes]:
 
     copied_platform_files = {
         "wasm": ("Trunk.toml", "index.html"),
-        "esp32c3": (".cargo/config.toml", "rust-toolchain.toml"),
+        "esp32c3": ("rust-toolchain.toml",),
         "ios": (
             "ios/Info.plist",
             "ios/main.m",

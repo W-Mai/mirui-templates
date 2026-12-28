@@ -268,6 +268,16 @@ def main() -> None:
         (standalone_dir / ".cargo" / "config.toml").read_bytes(),
         (workspace_dir / ".cargo" / "config.toml").read_bytes(),
     )
+    require_equal(
+        "ESP32-C3 build script",
+        (standalone_dir / "build.rs").read_bytes(),
+        (workspace_dir / "build.rs").read_bytes(),
+    )
+    require_equal(
+        "ESP32-C3 IRAM linker hook",
+        (standalone_dir / "rwtext_hook.x").read_bytes(),
+        (workspace_dir / "rwtext_hook.x").read_bytes(),
+    )
 
 
 if __name__ == "__main__":

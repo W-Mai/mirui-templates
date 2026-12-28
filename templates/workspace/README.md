@@ -16,8 +16,10 @@ The shared application starts with an interactive mode card and live slider. Mob
     ├── desktop/           # WGPU, Softbuffer, or SDL2 binary
     │   ├── Cargo.toml
     │   └── src/main.rs
-    ├── esp32c3/           # ESP32-C3 binary, framebuffer + esp-hal stack
+    ├── esp32c3/           # ESP32-C3 binary, static framebuffer + esp-hal 1.3 + rwtext_hook.x
     │   ├── Cargo.toml
+    │   ├── build.rs
+    │   ├── rwtext_hook.x
     │   ├── .cargo/config.toml
     │   ├── rust-toolchain.toml
     │   └── src/main.rs
@@ -56,7 +58,7 @@ ESP32-C3:
 cd targets/esp32c3
 cargo build --release
 cargo install espflash
-espflash flash --monitor ../../target/riscv32imc-unknown-none-elf/release/target-esp32c3
+espflash flash --monitor --flash-mode qio --flash-freq 80mhz ../../target/riscv32imc-unknown-none-elf/release/target-esp32c3
 ```
 
 The ESP target defaults to the smallest mirui configuration. Add `--features quad-aa` for transformed-edge antialiasing or `--features perf` for frame timing resources.
