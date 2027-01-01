@@ -5,7 +5,7 @@ exclude = ["modules/panel.mirx"]
 [placeholders.mirui-version]
 type = "string"
 prompt = "mirui version to depend on"
-default = "0.65"
+default = "0.66"
 regex = "^\\d+\\.\\d+(\\.\\d+)?$"
 
 [placeholders.dynamic-modules]
